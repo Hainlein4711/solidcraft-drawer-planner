@@ -1,0 +1,10 @@
+{
+  "entry": "refresh-panel",
+  "description": "Refresh the Drawer Cutlist & Fit panel.",
+  "params": {},
+  "expect": {
+    "model": {
+      "body_count": 0
+    }
+  }
+}

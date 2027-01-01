@@ -2,19 +2,23 @@
 
 #[allow(dead_code)]
 mod common;
+mod panel;
 mod planner;
 
 #[cfg(target_arch = "wasm32")]
 mod component {
-    wit_bindgen::generate!({ path: "wit", world: "command-plugin" });
+    wit_bindgen::generate!({ path: "wit", world: "panel-dialog-plugin-v2" });
 
-    use craft::plugin::types::{FieldFailure, PluginError};
-    use craft::plugin::{commands, forms, storage};
+    use craft::plugin::types::{Datum, FieldFailure, PluginError, Value as Cell};
+    use craft::plugin::{commands, forms, storage, ui_v2, user_storage};
+    use exports::craft::plugin::dialog_provider;
     use exports::craft::plugin::entry::Guest;
+    use exports::craft::plugin::ui_provider_v2;
     use serde_json::{Value, json};
 
     use crate::common::{self, MeasuredBody, PlanError, Step};
-    use crate::planner;
+    use crate::panel::CellVal;
+    use crate::{panel, planner};
 
     struct Plugin;
 
@@ -28,10 +32,17 @@ mod component {
                 "divider-grid" => run_divider_grid(&params),
                 "label-tray" => run_label_tray(&params),
                 "tray-stack-lid" => run_tray_stack(&params),
+                "open-cutlist" => run_open_cutlist(),
+                "refresh-panel" => run_refresh_panel(&params),
                 "edit-last" => run_edit_last(),
                 other => Err(invalid("entry", format!("unknown entry: {other}"))),
             };
-            if result.is_ok() && entry != "edit-last" {
+            if result.is_ok()
+                && !matches!(
+                    entry.as_str(),
+                    "edit-last" | "open-cutlist" | "refresh-panel"
+                )
+            {
                 let _ = commands::run("view.fit", "{}");
                 if !is_preview() {
                     let saved = json!({ "entry": entry, "params": params });
@@ -41,9 +52,132 @@ mod component {
                         false,
                         false,
                     );
+                    if let Some(w) = params.get("wall_mm").and_then(Value::as_f64) {
+                        let _ = user_storage::set("wall_mm", &json!(w).to_string());
+                    }
+                    if let Some(b) = params.get("base_mm").and_then(Value::as_f64) {
+                        let _ = user_storage::set("base_mm", &json!(b).to_string());
+                    }
                 }
             }
             result
+        }
+    }
+
+    impl dialog_provider::Guest for Plugin {
+        fn update_fields(entry: String, values: String) -> Result<String, PluginError> {
+            let parsed: Value =
+                serde_json::from_str(&values).map_err(|e| invalid("values", e.to_string()))?;
+            let get_f64 = |key: &str| -> Option<f64> {
+                user_storage::get(key)
+                    .ok()
+                    .flatten()
+                    .and_then(|s| serde_json::from_str::<Value>(&s).ok())
+                    .and_then(|v| v.as_f64())
+            };
+            Ok(panel::dialog_patches(
+                &entry,
+                &parsed,
+                get_f64("wall_mm"),
+                get_f64("base_mm"),
+            )
+            .to_string())
+        }
+    }
+
+    impl ui_provider_v2::Guest for Plugin {
+        fn describe() -> ui_v2::Declarations {
+            declarations()
+        }
+        fn on_event(_event: ui_v2::UiEvent) -> Result<(), PluginError> {
+            Ok(())
+        }
+        fn on_enter(_workspace: String) -> Result<(), PluginError> {
+            Ok(())
+        }
+        fn on_exit(_workspace: String) -> Result<(), PluginError> {
+            Ok(())
+        }
+    }
+
+    fn to_data(cells: Vec<(String, CellVal)>) -> Vec<Datum> {
+        cells
+            .into_iter()
+            .map(|(path, val)| Datum {
+                path,
+                value: match val {
+                    CellVal::Text(t) => Cell::Text(t),
+                    CellVal::Number(n) => Cell::Number(n),
+                    CellVal::Flag(b) => Cell::Flag(b),
+                },
+            })
+            .collect()
+    }
+
+    fn declarations() -> ui_v2::Declarations {
+        use ui_v2::{
+            ButtonSpec, Column, Declarations, DockZone, Field, FieldKind, FormSpec, Layout, Node,
+            PanelSpec, SelectionMode, TableSpec, Widget,
+        };
+        let col = |key: &str, label: &str, unit: Option<&str>| Column {
+            key: key.into(),
+            label: label.into(),
+            unit: unit.map(str::to_string),
+        };
+        let field = |key: &str, label: &str| Field {
+            key: key.into(),
+            label: label.into(),
+            kind: FieldKind::Text,
+            choices: Vec::new(),
+            on_change: None,
+        };
+        Declarations {
+            ui_version: 1,
+            panels: vec![PanelSpec {
+                id: panel::PANEL.into(),
+                title: "Drawer Cutlist & Fit".into(),
+                zones: vec![DockZone::Right, DockZone::Bottom],
+                layout: Layout {
+                    root: 0,
+                    nodes: vec![
+                        Node {
+                            widget: Widget::Group(vec![1, 2, 3]),
+                        },
+                        Node {
+                            widget: Widget::Toolbar(vec![ButtonSpec {
+                                label: "Refresh".into(),
+                                icon: None,
+                                entry: "refresh-panel".into(),
+                                enabled: None,
+                            }]),
+                        },
+                        Node {
+                            widget: Widget::Form(FormSpec {
+                                bind: "/summary".into(),
+                                fields: vec![
+                                    field("state", "Status"),
+                                    field("totals", "Totals"),
+                                ],
+                            }),
+                        },
+                        Node {
+                            widget: Widget::Table(TableSpec {
+                                bind: "/bodies".into(),
+                                row_id: "id".into(),
+                                columns: vec![
+                                    col("name", "Part", None),
+                                    col("size", "Dimensions (mm)", None),
+                                    col("mass_g", "Est. PLA (g)", None),
+                                ],
+                                select: SelectionMode::None,
+                                on_select: None,
+                                on_edit: None,
+                            }),
+                        },
+                    ],
+                },
+            }],
+            workspaces: Vec::new(),
         }
     }
 
@@ -122,6 +256,25 @@ mod component {
 
     fn first(names: &[String]) -> &str {
         names.first().map(String::as_str).unwrap_or_default()
+    }
+
+    fn run_open_cutlist() -> Result<String, PluginError> {
+        let bodies = measure_bodies()?;
+        ui_v2::clear_data(panel::PANEL)?;
+        ui_v2::set_data(panel::PANEL, &to_data(panel::build_panel_data(&bodies)))?;
+        ui_v2::show_panel(panel::PANEL, true)?;
+        Ok(json!({ "body_count": bodies.len(), "panel": panel::PANEL }).to_string())
+    }
+
+    fn run_refresh_panel(params: &Value) -> Result<String, PluginError> {
+        if params.get("design").is_some() {
+            ui_v2::set_data(panel::PANEL, &to_data(panel::stale_panel_data()))?;
+            return Ok("{}".into());
+        }
+        let bodies = measure_bodies()?;
+        ui_v2::clear_data(panel::PANEL)?;
+        ui_v2::set_data(panel::PANEL, &to_data(panel::build_panel_data(&bodies)))?;
+        Ok(json!({ "body_count": bodies.len() }).to_string())
     }
 
     fn run_grid_bins(params: &Value) -> Result<String, PluginError> {
@@ -206,12 +359,10 @@ mod component {
 
     fn from_plan(err: PlanError) -> PluginError {
         match err {
-            PlanError::Field { field, reason } => {
-                PluginError::InvalidInput(FieldFailure {
-                    field: field.into(),
-                    reason,
-                })
-            }
+            PlanError::Field { field, reason } => PluginError::InvalidInput(FieldFailure {
+                field: field.into(),
+                reason,
+            }),
         }
     }
 
@@ -222,7 +373,8 @@ mod component {
 mod tests {
     use serde_json::json;
 
-    use crate::planner;
+    use crate::common::MeasuredBody;
+    use crate::{panel, planner};
 
     #[test]
     fn grid_bins_computes_exact_bin_dimensions_and_steps() {
@@ -246,7 +398,7 @@ mod tests {
         assert!((bd - 90.0).abs() < 1e-6);
         let (steps, names) = planner::grid_bins_steps(&r, 0.0);
         assert_eq!(names.len(), 6);
-        assert_eq!(steps.len(), 18); // 3 steps per bin (box + pocket + scoop)
+        assert_eq!(steps.len(), 18);
     }
 
     #[test]
@@ -272,7 +424,6 @@ mod tests {
         }))
         .unwrap();
         let steps = planner::divider_grid_steps(&r, 0.0);
-        // 5 vertical + 4 horizontal = 9 walls
         assert_eq!(steps.len(), 9);
         assert!(steps[0].creates);
         assert!(steps.iter().skip(1).all(|s| !s.creates));
@@ -302,7 +453,6 @@ mod tests {
         }))
         .unwrap();
         let steps = planner::label_tray_steps(&r, 0.0);
-        // 1 outer + 4 pockets + 1 front label slot = 6
         assert_eq!(steps.len(), 6);
     }
 
@@ -315,5 +465,34 @@ mod tests {
         let steps = planner::tray_stack_steps(&r, 0.0);
         let creates_count = steps.iter().filter(|s| s.creates).count();
         assert_eq!(creates_count, 2);
+    }
+
+    #[test]
+    fn dialog_hook_computes_inner_bin_hint_and_user_wall_default() {
+        let patch = panel::dialog_patches(
+            "drawer-grid-bins",
+            &json!({ "drawer_width_mm": 241.0, "drawer_depth_mm": 180.5, "cols": 3, "rows": 2, "clearance_mm": 0.5 }),
+            Some(2.5),
+            Some(2.0),
+        );
+        let hint = patch["cols"]["hint"].as_str().unwrap();
+        assert!(hint.contains("6 bins"));
+        assert!(hint.contains("Inner:"));
+        assert_eq!(patch["wall_mm"]["default"], 2.5);
+        assert_eq!(patch["base_mm"]["default"], 2.0);
+    }
+
+    #[test]
+    fn panel_data_computes_cutlist_totals() {
+        let bodies = vec![MeasuredBody {
+            name: "Bin 1x1".into(),
+            volume_mm3: 10_000.0,
+            area_mm2: 5_000.0,
+            com: [40.0, 45.0, 21.0],
+            min: [0.0, 0.0, 0.0],
+            max: [80.0, 90.0, 42.0],
+        }];
+        let data = panel::build_panel_data(&bodies);
+        assert!(data.iter().any(|(p, _)| p == "/summary/totals"));
     }
 }

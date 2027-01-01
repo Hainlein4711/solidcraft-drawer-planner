@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Hainlein4711/solidcraft-drawer-planner/actions/workflows/release.yml/badge.svg)](https://github.com/Hainlein4711/solidcraft-drawer-planner/actions/workflows/release.yml)
 
-Parametric drawer storage and organizer plugin for [SolidCraft](https://github.com/Hainlein/Solidcraft). Requires SolidCraft 0.70.0 or newer. Generates exact-fit drawer bin matrices, divider grids, labeled compartment trays, and stackable trays with matching lids.
+Parametric drawer storage and organizer plugin for [SolidCraft](https://github.com/Hainlein/Solidcraft). Requires SolidCraft 0.79.0 or newer. Generates exact-fit drawer bin matrices, divider grids, labeled compartment trays, and stackable trays with matching lids.
 
 ![Drawer & Storage Organizer Planner](images/workshop-card.png)
 

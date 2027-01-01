@@ -3,10 +3,10 @@
   "id": "drawer-planner",
   "name": "Drawer & Storage Organizer Planner",
   "kind": "plugin",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "licence": "Apache-2.0",
-  "min_app_version": "0.70.0",
-  "summary": "Parametric drawer organizer planner: custom bin grids, interlocking divider grids, labeled compartment trays, and stackable trays with lids.",
+  "min_app_version": "0.79.0",
+  "summary": "Parametric drawer organizer planner with live inner-dimension feedback, docked cutlist panel, and user wall-thickness presets.",
   "description": "README.md",
   "category": "organizers",
   "tags": [
@@ -22,7 +22,7 @@
   "permissions": [],
   "files": [
     {
-      "asset": "drawer-planner-0.1.0.zip",
+      "asset": "drawer-planner-0.2.0.zip",
       "role": "package"
     },
     {

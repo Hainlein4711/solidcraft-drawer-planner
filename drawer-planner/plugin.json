@@ -1,13 +1,17 @@
 {
   "id": "drawer-planner",
   "name": "Drawer & Storage Organizer Planner",
-  "version": "0.1.0",
-  "min_host_version": "0.70.0",
-  "description": "Parametric drawer storage organizer generator: custom drawer bin grids, interlocking divider grids, labeled compartment trays, and stackable trays with lids.",
+  "version": "0.2.0",
+  "min_host_version": "0.79.0",
+  "description": "Parametric drawer storage organizer generator with live inner-dimension dialog feedback, docked cutlist panel, and user wall presets.",
   "capabilities": [
     "commands@0.2",
     "forms@0.1",
-    "storage@0.1"
+    "storage@0.1",
+    "user-storage@0.1",
+    "dialog@0.1",
+    "ui@0.1",
+    "design@0.1"
   ],
   "runtime": {
     "module": "drawer-planner.wasm",
@@ -18,6 +22,65 @@
       "view.fit",
       "plugin.preview"
     ],
+    "listeners": [
+      {
+        "entry": "refresh-panel",
+        "on": ["design.changed"]
+      }
+    ],
+    "ui": {
+      "ui_version": 1,
+      "panels": [
+        {
+          "id": "drawer-cutlist",
+          "title": "Drawer Cutlist & Fit",
+          "zones": ["right", "bottom"],
+          "initially_visible": false,
+          "default_height": 240,
+          "layout": {
+            "root": 0,
+            "nodes": [
+              { "widget": { "group": [1, 2, 3] } },
+              {
+                "widget": {
+                  "toolbar": [
+                    { "label": "Refresh", "icon": null, "entry": "refresh-panel" }
+                  ]
+                }
+              },
+              {
+                "widget": {
+                  "form": {
+                    "bind": "/summary",
+                    "fields": [
+                      { "key": "state", "label": "Status", "kind": "text", "choices": [], "on_change": null },
+                      { "key": "totals", "label": "Totals", "kind": "text", "choices": [], "on_change": null }
+                    ]
+                  }
+                }
+              },
+              {
+                "widget": {
+                  "table": {
+                    "bind": "/bodies",
+                    "row_id": "id",
+                    "columns": [
+                      { "key": "name", "label": "Part", "unit": null },
+                      { "key": "size", "label": "Dimensions (mm)", "unit": null },
+                      { "key": "mass_g", "label": "Est. PLA (g)", "unit": null }
+                    ],
+                    "select": "none",
+                    "on_select": null,
+                    "on_edit": null
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "workspaces": []
+    },
     "ribbon_groups": [
       {
         "label": "Drawer Planner",
@@ -27,6 +90,7 @@
           "divider-grid",
           "label-tray",
           "tray-stack-lid",
+          "open-cutlist",
           "edit-last"
         ]
       }
@@ -35,6 +99,7 @@
       {
         "name": "drawer-grid-bins",
         "effect": "edit",
+        "dialog_hook": true,
         "input_schema": {
           "type": "object",
           "title": "Drawer Bin Matrix",
@@ -124,6 +189,7 @@
       {
         "name": "divider-grid",
         "effect": "edit",
+        "dialog_hook": true,
         "input_schema": {
           "type": "object",
           "title": "Drawer Divider Grid",
@@ -195,6 +261,7 @@
       {
         "name": "label-tray",
         "effect": "edit",
+        "dialog_hook": true,
         "input_schema": {
           "type": "object",
           "title": "Labeled Compartment Tray",
@@ -270,6 +337,7 @@
       {
         "name": "tray-stack-lid",
         "effect": "edit",
+        "dialog_hook": true,
         "input_schema": {
           "type": "object",
           "title": "Stackable Tray & Lid",
@@ -344,9 +412,29 @@
               "default": 0.3,
               "minimum": 0.1,
               "maximum": 1.0,
+              "x-solidcraft-visible-when": { "field": "include_lid", "eq": true },
               "x-solidcraft-section": "Stacking"
             }
           }
+        }
+      },
+      {
+        "name": "open-cutlist",
+        "effect": "read",
+        "input_schema": {
+          "type": "object",
+          "title": "Drawer Cutlist & Fit",
+          "x-solidcraft-icon": "icons/divider-grid.svg",
+          "properties": {}
+        }
+      },
+      {
+        "name": "refresh-panel",
+        "effect": "read",
+        "input_schema": {
+          "type": "object",
+          "title": "Refresh Cutlist",
+          "properties": {}
         }
       },
       {

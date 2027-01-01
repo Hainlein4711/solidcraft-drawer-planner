@@ -1,0 +1,10 @@
+{
+  "entry": "open-cutlist",
+  "description": "Open and populate the docked Drawer Cutlist & Fit panel.",
+  "params": {},
+  "expect": {
+    "model": {
+      "body_count": 0
+    }
+  }
+}
