@@ -6,6 +6,12 @@ Parametric drawer storage and organizer plugin for [SolidCraft](https://github.c
 
 ![Drawer & Storage Organizer Planner](images/workshop-card.png)
 
+## Demo
+
+![Drawer & Storage Organizer Planner Demo](images/demo.gif)
+
+[Watch Full HD Demo (MP4)](images/demo.mp4)
+
 ## Tools
 
 - **Drawer Bin Matrix** (`drawer-grid-bins`) — Subdivides any drawer footprint into a grid of individual solid storage bins with configurable clearance and front finger scoops.
