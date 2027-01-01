@@ -14,6 +14,13 @@ Parametric drawer storage and organizer plugin for [SolidCraft](https://github.c
 - **Stackable Tray & Lid** (`tray-stack-lid`) — Generates a recessed-lip stackable tray and an optional matching lid.
 - **Edit Last Layout** (`edit-last`) — Reopens the previous drawer layout dialog with its saved parameters.
 
+
+## Works well with
+
+- [Tool Inserts](https://workshop.solidcraft.io/plugin/hainlein/tool-inserts)
+- [Board Game Inserts](https://workshop.solidcraft.io/plugin/hainlein/boardgame-inserts)
+- [Cabinet Doors & Millwork](https://workshop.solidcraft.io/plugin/hainlein/cabinet-doors)
+
 ## License
 
 Dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE).
