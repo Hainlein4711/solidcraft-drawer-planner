@@ -1,0 +1,364 @@
+{
+  "id": "drawer-planner",
+  "name": "Drawer & Storage Organizer Planner",
+  "version": "0.1.0",
+  "min_host_version": "0.70.0",
+  "description": "Parametric drawer storage organizer generator: custom drawer bin grids, interlocking divider grids, labeled compartment trays, and stackable trays with lids.",
+  "capabilities": [
+    "commands@0.2",
+    "forms@0.1",
+    "storage@0.1"
+  ],
+  "runtime": {
+    "module": "drawer-planner.wasm",
+    "data_format": 1,
+    "commands": [
+      "solid.box",
+      "inspect.measure",
+      "view.fit",
+      "plugin.preview"
+    ],
+    "ribbon_groups": [
+      {
+        "label": "Drawer Planner",
+        "icon": "icons/drawer-grid-bins.svg",
+        "entries": [
+          "drawer-grid-bins",
+          "divider-grid",
+          "label-tray",
+          "tray-stack-lid",
+          "edit-last"
+        ]
+      }
+    ],
+    "entries": [
+      {
+        "name": "drawer-grid-bins",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "title": "Drawer Bin Matrix",
+          "x-solidcraft-field-order": "declared",
+          "x-solidcraft-sections": "collapsible",
+          "x-solidcraft-icon": "icons/drawer-grid-bins.svg",
+          "properties": {
+            "drawer_width_mm": {
+              "type": "number",
+              "title": "Drawer width",
+              "unit": "mm",
+              "default": 240.0,
+              "minimum": 80.0,
+              "maximum": 800.0,
+              "x-solidcraft-section": "Drawer"
+            },
+            "drawer_depth_mm": {
+              "type": "number",
+              "title": "Drawer depth",
+              "unit": "mm",
+              "default": 180.0,
+              "minimum": 80.0,
+              "maximum": 800.0,
+              "x-solidcraft-section": "Drawer"
+            },
+            "bin_height_mm": {
+              "type": "number",
+              "title": "Bin height",
+              "unit": "mm",
+              "default": 42.0,
+              "minimum": 18.0,
+              "maximum": 150.0,
+              "x-solidcraft-section": "Drawer"
+            },
+            "cols": {
+              "type": "integer",
+              "title": "Columns",
+              "default": 3,
+              "minimum": 1,
+              "maximum": 8,
+              "x-solidcraft-section": "Layout"
+            },
+            "rows": {
+              "type": "integer",
+              "title": "Rows",
+              "default": 2,
+              "minimum": 1,
+              "maximum": 8,
+              "x-solidcraft-section": "Layout"
+            },
+            "wall_mm": {
+              "type": "number",
+              "title": "Wall thickness",
+              "unit": "mm",
+              "default": 2.0,
+              "minimum": 1.2,
+              "maximum": 5.0,
+              "x-solidcraft-section": "Walls"
+            },
+            "base_mm": {
+              "type": "number",
+              "title": "Base thickness",
+              "unit": "mm",
+              "default": 2.4,
+              "minimum": 1.2,
+              "maximum": 6.0,
+              "x-solidcraft-section": "Walls"
+            },
+            "clearance_mm": {
+              "type": "number",
+              "title": "Bin gap",
+              "unit": "mm",
+              "default": 0.5,
+              "minimum": 0.0,
+              "maximum": 3.0,
+              "x-solidcraft-section": "Walls"
+            },
+            "finger_scoop": {
+              "type": "boolean",
+              "title": "Front finger scoop",
+              "default": true,
+              "x-solidcraft-section": "Details"
+            }
+          }
+        }
+      },
+      {
+        "name": "divider-grid",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "title": "Drawer Divider Grid",
+          "x-solidcraft-field-order": "declared",
+          "x-solidcraft-sections": "collapsible",
+          "x-solidcraft-icon": "icons/divider-grid.svg",
+          "properties": {
+            "drawer_width_mm": {
+              "type": "number",
+              "title": "Drawer width",
+              "unit": "mm",
+              "default": 240.0,
+              "minimum": 80.0,
+              "maximum": 800.0,
+              "x-solidcraft-section": "Drawer"
+            },
+            "drawer_depth_mm": {
+              "type": "number",
+              "title": "Drawer depth",
+              "unit": "mm",
+              "default": 180.0,
+              "minimum": 80.0,
+              "maximum": 800.0,
+              "x-solidcraft-section": "Drawer"
+            },
+            "height_mm": {
+              "type": "number",
+              "title": "Divider height",
+              "unit": "mm",
+              "default": 45.0,
+              "minimum": 15.0,
+              "maximum": 150.0,
+              "x-solidcraft-section": "Drawer"
+            },
+            "x_divisions": {
+              "type": "integer",
+              "title": "X compartments",
+              "default": 4,
+              "minimum": 2,
+              "maximum": 12,
+              "x-solidcraft-section": "Grid"
+            },
+            "y_divisions": {
+              "type": "integer",
+              "title": "Y compartments",
+              "default": 3,
+              "minimum": 2,
+              "maximum": 12,
+              "x-solidcraft-section": "Grid"
+            },
+            "wall_mm": {
+              "type": "number",
+              "title": "Wall thickness",
+              "unit": "mm",
+              "default": 2.4,
+              "minimum": 1.2,
+              "maximum": 6.0,
+              "x-solidcraft-section": "Walls"
+            },
+            "outer_frame": {
+              "type": "boolean",
+              "title": "Include outer perimeter frame",
+              "default": true,
+              "x-solidcraft-section": "Walls"
+            }
+          }
+        }
+      },
+      {
+        "name": "label-tray",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "title": "Labeled Compartment Tray",
+          "x-solidcraft-field-order": "declared",
+          "x-solidcraft-sections": "collapsible",
+          "x-solidcraft-icon": "icons/label-tray.svg",
+          "properties": {
+            "width_mm": {
+              "type": "number",
+              "title": "Tray width",
+              "unit": "mm",
+              "default": 160.0,
+              "minimum": 60.0,
+              "maximum": 400.0,
+              "x-solidcraft-section": "Tray"
+            },
+            "depth_mm": {
+              "type": "number",
+              "title": "Tray depth",
+              "unit": "mm",
+              "default": 120.0,
+              "minimum": 60.0,
+              "maximum": 400.0,
+              "x-solidcraft-section": "Tray"
+            },
+            "height_mm": {
+              "type": "number",
+              "title": "Tray height",
+              "unit": "mm",
+              "default": 38.0,
+              "minimum": 18.0,
+              "maximum": 120.0,
+              "x-solidcraft-section": "Tray"
+            },
+            "compartments": {
+              "type": "integer",
+              "title": "Compartments",
+              "default": 3,
+              "minimum": 1,
+              "maximum": 6,
+              "x-solidcraft-section": "Layout"
+            },
+            "wall_mm": {
+              "type": "number",
+              "title": "Wall thickness",
+              "unit": "mm",
+              "default": 2.0,
+              "minimum": 1.2,
+              "maximum": 5.0,
+              "x-solidcraft-section": "Walls"
+            },
+            "base_mm": {
+              "type": "number",
+              "title": "Base thickness",
+              "unit": "mm",
+              "default": 2.4,
+              "minimum": 1.2,
+              "maximum": 6.0,
+              "x-solidcraft-section": "Walls"
+            },
+            "label_ledge_mm": {
+              "type": "number",
+              "title": "Front label ledge",
+              "unit": "mm",
+              "default": 14.0,
+              "minimum": 8.0,
+              "maximum": 30.0,
+              "x-solidcraft-section": "Label"
+            }
+          }
+        }
+      },
+      {
+        "name": "tray-stack-lid",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "title": "Stackable Tray & Lid",
+          "x-solidcraft-field-order": "declared",
+          "x-solidcraft-sections": "collapsible",
+          "x-solidcraft-icon": "icons/tray-stack-lid.svg",
+          "properties": {
+            "width_mm": {
+              "type": "number",
+              "title": "Tray width",
+              "unit": "mm",
+              "default": 150.0,
+              "minimum": 60.0,
+              "maximum": 400.0,
+              "x-solidcraft-section": "Tray"
+            },
+            "depth_mm": {
+              "type": "number",
+              "title": "Tray depth",
+              "unit": "mm",
+              "default": 100.0,
+              "minimum": 60.0,
+              "maximum": 400.0,
+              "x-solidcraft-section": "Tray"
+            },
+            "tray_height_mm": {
+              "type": "number",
+              "title": "Tray height",
+              "unit": "mm",
+              "default": 36.0,
+              "minimum": 18.0,
+              "maximum": 120.0,
+              "x-solidcraft-section": "Tray"
+            },
+            "wall_mm": {
+              "type": "number",
+              "title": "Wall thickness",
+              "unit": "mm",
+              "default": 2.2,
+              "minimum": 1.2,
+              "maximum": 5.0,
+              "x-solidcraft-section": "Walls"
+            },
+            "base_mm": {
+              "type": "number",
+              "title": "Base thickness",
+              "unit": "mm",
+              "default": 2.4,
+              "minimum": 1.2,
+              "maximum": 6.0,
+              "x-solidcraft-section": "Walls"
+            },
+            "lip_height_mm": {
+              "type": "number",
+              "title": "Stacking lip height",
+              "unit": "mm",
+              "default": 4.0,
+              "minimum": 2.0,
+              "maximum": 10.0,
+              "x-solidcraft-section": "Stacking"
+            },
+            "include_lid": {
+              "type": "boolean",
+              "title": "Generate matching lid",
+              "default": true,
+              "x-solidcraft-section": "Stacking"
+            },
+            "clearance_mm": {
+              "type": "number",
+              "title": "Lid fit clearance",
+              "unit": "mm",
+              "default": 0.3,
+              "minimum": 0.1,
+              "maximum": 1.0,
+              "x-solidcraft-section": "Stacking"
+            }
+          }
+        }
+      },
+      {
+        "name": "edit-last",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "title": "Edit Last Layout",
+          "x-solidcraft-icon": "icons/edit-last.svg",
+          "properties": {}
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "entry": "tray-stack-lid",
+  "description": "Generate a stackable tray and matching lid.",
+  "params": {
+    "width_mm": 150.0,
+    "depth_mm": 100.0,
+    "tray_height_mm": 36.0,
+    "wall_mm": 2.2,
+    "base_mm": 2.4,
+    "lip_height_mm": 4.0,
+    "include_lid": true,
+    "clearance_mm": 0.3
+  },
+  "expect": {
+    "model": {
+      "body_count": 2
+    },
+    "tolerance": 0.5
+  }
+}

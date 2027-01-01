@@ -1,0 +1,25 @@
+{
+  "entry": "label-tray",
+  "description": "Generate a 3-compartment tray with front label ledge and recessed label slot.",
+  "params": {
+    "width_mm": 160.0,
+    "depth_mm": 120.0,
+    "height_mm": 38.0,
+    "compartments": 3,
+    "wall_mm": 2.0,
+    "base_mm": 2.4,
+    "label_ledge_mm": 14.0
+  },
+  "expect": {
+    "model": {
+      "body_count": 1,
+      "bodies": [
+        {
+          "closed": true,
+          "bbox": { "min": [0, 0, 0], "max": [160, 120, 38] }
+        }
+      ]
+    },
+    "tolerance": 0.5
+  }
+}

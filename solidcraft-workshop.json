@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "drawer-planner",
+  "name": "Drawer & Storage Organizer Planner",
+  "kind": "plugin",
+  "version": "0.1.0",
+  "licence": "Apache-2.0",
+  "min_app_version": "0.70.0",
+  "summary": "Parametric drawer organizer planner: custom bin grids, interlocking divider grids, labeled compartment trays, and stackable trays with lids.",
+  "description": "README.md",
+  "category": "organizers",
+  "tags": [
+    "storage",
+    "organizer",
+    "drawer",
+    "bins",
+    "divider",
+    "tray",
+    "grid",
+    "parts-box"
+  ],
+  "permissions": [],
+  "files": [
+    {
+      "asset": "drawer-planner-0.1.0.zip",
+      "role": "package"
+    },
+    {
+      "path": "images/workshop-card.png",
+      "role": "image"
+    },
+    {
+      "path": "images/drawer-grid-bins.png",
+      "role": "image"
+    },
+    {
+      "path": "images/divider-grid.png",
+      "role": "image"
+    },
+    {
+      "path": "images/label-tray.png",
+      "role": "image"
+    },
+    {
+      "path": "images/tray-stack-lid.png",
+      "role": "image"
+    }
+  ]
+}

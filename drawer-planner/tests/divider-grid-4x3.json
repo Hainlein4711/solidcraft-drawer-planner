@@ -1,0 +1,25 @@
+{
+  "entry": "divider-grid",
+  "description": "Generate a 4x3 drawer divider grid with outer perimeter frame.",
+  "params": {
+    "drawer_width_mm": 240.0,
+    "drawer_depth_mm": 180.0,
+    "height_mm": 45.0,
+    "x_divisions": 4,
+    "y_divisions": 3,
+    "wall_mm": 2.4,
+    "outer_frame": true
+  },
+  "expect": {
+    "model": {
+      "body_count": 1,
+      "bodies": [
+        {
+          "closed": true,
+          "bbox": { "min": [0, 0, 0], "max": [240, 180, 45] }
+        }
+      ]
+    },
+    "tolerance": 0.5
+  }
+}

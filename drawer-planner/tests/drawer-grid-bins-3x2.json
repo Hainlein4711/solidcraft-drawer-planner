@@ -1,0 +1,21 @@
+{
+  "entry": "drawer-grid-bins",
+  "description": "Generate a 3x2 matrix of drawer organizer bins with front finger scoops.",
+  "params": {
+    "drawer_width_mm": 241.0,
+    "drawer_depth_mm": 180.5,
+    "bin_height_mm": 42.0,
+    "cols": 3,
+    "rows": 2,
+    "wall_mm": 2.0,
+    "base_mm": 2.4,
+    "clearance_mm": 0.5,
+    "finger_scoop": true
+  },
+  "expect": {
+    "model": {
+      "body_count": 6
+    },
+    "tolerance": 0.5
+  }
+}
