@@ -1,0 +1,19 @@
+{
+  "entry": "cut-list",
+  "design": "sample-bins.sc",
+  "description": "Print a cut list of four equal bins.",
+  "params": {},
+  "expect": {
+    "reply": {
+      "result": {
+        "drawing": "Cut List",
+        "cut_list": [
+          {
+            "part": "Bin",
+            "count": 4
+          }
+        ]
+      }
+    }
+  }
+}

@@ -18,8 +18,18 @@ Parametric drawer storage and organizer plugin for [SolidCraft](https://github.c
 - **Drawer Divider Grid** (`divider-grid`) — Builds a full-footprint X/Y divider grid with optional outer perimeter frame.
 - **Labeled Compartment Tray** (`label-tray`) — Creates a multi-bay tray with a front label ledge and recessed label slot.
 - **Stackable Tray & Lid** (`tray-stack-lid`) — Generates a recessed-lip stackable tray and an optional matching lid.
+- **Drawer Cutlist & Fit** (`open-cutlist`) — Opens a docked panel with the size and estimated PLA weight of every body.
+- **Print Cut List** (`cut-list`) — Lists the parts with quantity and size on a printable A4 Drawing sheet. Also on the panel as **Print**.
 - **Edit Last Layout** (`edit-last`) — Reopens the previous drawer layout dialog with its saved parameters.
 
+
+## Cut list
+
+**Print Cut List** adds an A4 Drawing sheet named *Cut List* to the design, which you can print or save as PDF. Pick the bodies to list, or leave **Bodies** empty to list every body.
+
+- Sizes are the outer width, depth and height of each body in millimeters, measured along X, Y and Z.
+- Equal sizes share one row, with the quantity in front.
+- The sheet does not follow later changes. Run the command again for a new one.
 
 ## Works well with
 

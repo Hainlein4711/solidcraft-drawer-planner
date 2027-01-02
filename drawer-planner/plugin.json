@@ -1,7 +1,7 @@
 {
   "id": "drawer-planner",
   "name": "Drawer & Storage Organizer Planner",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "min_host_version": "0.79.0",
   "description": "Parametric drawer storage organizer generator with live inner-dimension dialog feedback, docked cutlist panel, and user wall presets.",
   "capabilities": [
@@ -23,8 +23,19 @@
       "solid.box",
       "inspect.measure",
       "view.fit",
-      "plugin.preview"
+      "plugin.preview",
+      "document.inspect",
+      "drawing.list",
+      "drawing.create",
+      "drawing.sheet.add",
+      "drawing.note.add",
+      "drawing.close"
     ],
+    "limits": {
+      "fuel": 1000000000,
+      "memory_mib": 64,
+      "deadline_ms": 10000
+    },
     "listeners": [
       {
         "entry": "refresh-panel",
@@ -64,6 +75,11 @@
                       "label": "Refresh",
                       "icon": null,
                       "entry": "refresh-panel"
+                    },
+                    {
+                      "label": "Print",
+                      "icon": null,
+                      "entry": "cut-list"
                     }
                   ]
                 }
@@ -135,6 +151,7 @@
           "label-tray",
           "tray-stack-lid",
           "open-cutlist",
+          "cut-list",
           "edit-last"
         ]
       }
@@ -492,6 +509,33 @@
           "title": "Refresh Cutlist",
           "properties": {},
           "x-solidcraft-submit-label": "Refresh Cutlist"
+        }
+      },
+      {
+        "name": "cut-list",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "title": "Print Cut List",
+          "x-solidcraft-icon": "icons/cut-list.svg",
+          "properties": {
+            "targets": {
+              "type": "array",
+              "title": "Bodies",
+              "description": "The organizer parts to list. Leave empty to list every body of the design.",
+              "items": {
+                "type": "object"
+              },
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": [
+                  "body"
+                ]
+              },
+              "x-solidcraft-help": "https://github.com/Hainlein4711/solidcraft-drawer-planner#readme"
+            }
+          },
+          "x-solidcraft-submit-label": "Create Cut List"
         }
       },
       {

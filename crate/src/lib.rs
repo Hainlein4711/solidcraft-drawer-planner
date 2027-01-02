@@ -2,6 +2,7 @@
 
 #[allow(dead_code)]
 mod common;
+mod cut_sheet;
 mod panel;
 mod planner;
 
@@ -18,7 +19,7 @@ mod component {
 
     use crate::common::{self, MeasuredBody, PlanError, Step};
     use crate::panel::CellVal;
-    use crate::{panel, planner};
+    use crate::{cut_sheet, panel, planner};
 
     struct Plugin;
 
@@ -34,13 +35,14 @@ mod component {
                 "tray-stack-lid" => run_tray_stack(&params),
                 "open-cutlist" => run_open_cutlist(),
                 "refresh-panel" => run_refresh_panel(&params),
+                "cut-list" => run_cut_list(&params),
                 "edit-last" => run_edit_last(),
                 other => Err(invalid("entry", format!("unknown entry: {other}"))),
             };
             if result.is_ok()
                 && !matches!(
                     entry.as_str(),
-                    "edit-last" | "open-cutlist" | "refresh-panel"
+                    "edit-last" | "cut-list" | "open-cutlist" | "refresh-panel"
                 )
             {
                 let _ = commands::run("view.fit", "{}");
@@ -148,6 +150,12 @@ mod component {
                                 label: "Refresh".into(),
                                 icon: None,
                                 entry: "refresh-panel".into(),
+                                enabled: None,
+                            },
+                            ButtonSpec {
+                                label: "Print".into(),
+                                icon: None,
+                                entry: "cut-list".into(),
                                 enabled: None,
                             }]),
                         },
@@ -331,6 +339,31 @@ mod component {
             "include_lid": r.include_lid,
         })
         .to_string())
+    }
+
+    fn run_cut_list(params: &Value) -> Result<String, PluginError> {
+        let picked = match params.get("targets").and_then(Value::as_array) {
+            Some(a) if !a.is_empty() => common::selection_bodies(params, "targets").map_err(from_plan)?,
+            _ => Vec::new(),
+        };
+        let measure = parse(&commands::run("inspect.measure", "{}")?)?;
+        let pieces = cut_sheet::bodies(&measure, &picked).map_err(from_plan)?;
+        let rows = cut_sheet::rows(&pieces);
+        let mut reply = json!({ "cut_list": cut_sheet::reply(&rows) });
+        // a preview lists the rows without the sheet
+        if !is_preview() {
+            let about = json!({"timeline": "summary", "bodies": false, "sketches": false});
+            let design = parse(&commands::run("document.inspect", &about.to_string())?)?;
+            let drawings = parse(&commands::run("drawing.list", "{}")?)?;
+            let name = cut_sheet::unique_name(&drawings, cut_sheet::NAME);
+            let title = design.get("name").and_then(Value::as_str).unwrap_or_default();
+            for (command, params) in cut_sheet::steps(&rows, cut_sheet::ABOUT, title, &name, "targets").map_err(from_plan)? {
+                commands::run(command, &params.to_string())?;
+            }
+            commands::run("drawing.close", "{}")?;
+            reply["drawing"] = json!(name);
+        }
+        Ok(reply.to_string())
     }
 
     fn parse(reply: &str) -> Result<Value, PluginError> {

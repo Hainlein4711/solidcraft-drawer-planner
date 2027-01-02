@@ -52,6 +52,10 @@ function fieldProblem(key, p) {
   if (kind === "array") {
     const bad = Object.keys(p).filter((k) => !SELECTION.includes(k));
     if (bad.length) return `selection field with unsupported key(s) ${bad.join(", ")}`;
+    const pick = p["x-solidcraft-selection"];
+    if (pick !== undefined && !(pick?.version === 1 && Array.isArray(pick.accept) && Object.keys(pick).length === 2)) {
+      return 'x-solidcraft-selection is not {"version": 1, "accept": [...]}';
+    }
     if (!("x-solidcraft-selection" in p) && !["bodies", "body_ids", "selection", "target", "targets"].includes(key)) {
       return "list field without x-solidcraft-selection";
     }

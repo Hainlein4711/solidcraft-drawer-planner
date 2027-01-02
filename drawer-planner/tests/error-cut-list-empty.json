@@ -1,0 +1,8 @@
+{
+  "entry": "cut-list",
+  "description": "An empty design has nothing to list.",
+  "params": {},
+  "expect": {
+    "error": "invalid_input"
+  }
+}

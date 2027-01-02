@@ -3,7 +3,7 @@
   "id": "drawer-planner",
   "name": "Drawer & Storage Organizer Planner",
   "kind": "plugin",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "licence": "Apache-2.0",
   "min_app_version": "0.79.0",
   "summary": "Parametric drawer organizer planner with live inner-dimension feedback, docked cutlist panel, and user wall-thickness presets.",
@@ -22,7 +22,7 @@
   "permissions": [],
   "files": [
     {
-      "asset": "drawer-planner-0.2.1.zip",
+      "asset": "drawer-planner-0.3.0.zip",
       "role": "package"
     },
     {

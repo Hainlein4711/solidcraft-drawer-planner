@@ -96,7 +96,7 @@ jobs:
           if gh release view "$tag" >/dev/null 2>&1; then exit 0; fi
           notes="release-notes/$tag.md"
           if [ -f "$notes" ]; then
-            gh release create "$tag" "${files[@]}" --target "$GITHUB_SHA" --title "Beam & Stress Analyzer $VERSION" --notes-file "$notes"
+            gh release create "$tag" "${files[@]}" --target "$GITHUB_SHA" --title "Drawer & Storage Organizer Planner $VERSION" --notes-file "$notes"
           else
-            gh release create "$tag" "${files[@]}" --target "$GITHUB_SHA" --title "Beam & Stress Analyzer $VERSION" --generate-notes
+            gh release create "$tag" "${files[@]}" --target "$GITHUB_SHA" --title "Drawer & Storage Organizer Planner $VERSION" --generate-notes
           fi
