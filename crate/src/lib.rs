@@ -36,13 +36,14 @@ mod component {
                 "open-cutlist" => run_open_cutlist(),
                 "refresh-panel" => run_refresh_panel(&params),
                 "cut-list" => run_cut_list(&params),
-                "edit-last" => run_edit_last(),
+                "edit-last" => run_edit_last(false),
+                "replace-last" => run_edit_last(true),
                 other => Err(invalid("entry", format!("unknown entry: {other}"))),
             };
             if result.is_ok()
                 && !matches!(
                     entry.as_str(),
-                    "edit-last" | "cut-list" | "open-cutlist" | "refresh-panel"
+                    "edit-last" | "replace-last" | "cut-list" | "open-cutlist" | "refresh-panel"
                 )
             {
                 let _ = commands::run("view.fit", "{}");
@@ -197,7 +198,9 @@ mod component {
             .unwrap_or(false)
     }
 
-    fn run_edit_last() -> Result<String, PluginError> {
+    /// Reopens the last dialog. With `replace` SolidCraft also takes back the step that made the
+    /// part. It does so only while that step is the newest one, so later work is never lost.
+    fn run_edit_last(replace: bool) -> Result<String, PluginError> {
         let Ok(bytes) = storage::get_blob(None, "last_run.json", 0, 1_048_576) else {
             return Err(invalid(
                 "edit-last",
@@ -220,7 +223,17 @@ mod component {
             .filter(|s| !s.is_empty())
             .ok_or_else(|| invalid("edit-last", "stored run has no entry name"))?;
         let params = saved.get("params").cloned().unwrap_or_else(|| json!({}));
+        if replace && is_preview() {
+            return Ok(json!({"opened": false, "entry": entry}).to_string());
+        }
+        if replace && saved.get("listed").is_some() {
+            return Err(invalid("replace-last", "the newest step is the cut list, not the part: undo it first, or use Edit Last Layout to make another one"));
+        }
         match forms::open(entry, &params.to_string()) {
+            Ok(()) if replace => {
+                commands::run("plugin.undo_own", "{}")?;
+                Ok(json!({"opened": true, "replaces": true, "entry": entry, "params": params}).to_string())
+            }
             Ok(()) => Ok(json!({"opened": true, "entry": entry, "params": params}).to_string()),
             Err(_) => Ok(json!({
                 "opened": false,
@@ -361,6 +374,14 @@ mod component {
                 commands::run(command, &params.to_string())?;
             }
             commands::run("drawing.close", "{}")?;
+            // the newest step is now the sheet, not the part: Replace Last must not take it back
+            if let Ok(bytes) = storage::get_blob(None, "last_run.json", 0, 1_048_576)
+                && let Ok(mut last) = serde_json::from_slice::<Value>(&bytes)
+                && last.is_object()
+            {
+                last["listed"] = json!(true);
+                storage::put_blob("last_run.json", last.to_string().as_bytes(), false, false)?;
+            }
             reply["drawing"] = json!(name);
         }
         Ok(reply.to_string())
