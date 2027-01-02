@@ -14,8 +14,16 @@
   },
   "expect": {
     "model": {
-      "body_count": 6
-    },
-    "tolerance": 0.5
+      "body_count": 6,
+      "total": { "volume_mm3": 256789.44 },
+      "bodies": [
+        { "closed": true, "bbox": {"min": [0, 0, 0], "max": [80, 90, 42]} },
+        { "closed": true, "bbox": {"min": [80.5, 0, 0], "max": [160.5, 90, 42]} },
+        { "closed": true, "bbox": {"min": [161, 0, 0], "max": [241, 90, 42]} },
+        { "closed": true, "bbox": {"min": [0, 90.5, 0], "max": [80, 180.5, 42]} },
+        { "closed": true, "bbox": {"min": [80.5, 90.5, 0], "max": [160.5, 180.5, 42]} },
+        { "closed": true, "bbox": {"min": [161, 90.5, 0], "max": [241, 180.5, 42]} }
+      ]
+    }
   }
 }
